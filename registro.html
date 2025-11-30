@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>➕ Registrar – Finanzas</title>
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Saltar al contenido principal</a>
+
+  <header class="topbar" role="banner">
+    <div class="container nav">
+      <div class="brand">
+        <div class="badge" aria-hidden="true"><span>➕</span></div>
+        <div style="min-width:0">
+          <h1 data-i18n="register_title">Registro de ingresos y gastos</h1>
+          <p data-i18n="register_subtitle">Sueldo por persona + categorías por mes (super, deudas, bencina…)</p>
+        </div>
+      </div>
+
+      <div class="toolbar" aria-label="Controles">
+        <a class="btn small" href="index.html">⬅️ <span data-i18n="back">Volver</span></a>
+        <button class="btn small" id="btnSpeak" title="Lector de voz">🗣️</button>
+        <button class="btn small" id="btnTheme" title="Tema">🌓</button>
+        <button class="btn small" id="btnIncFont" title="Aumentar texto">A+</button>
+        <button class="btn small" id="btnDecFont" title="Disminuir texto">A−</button>
+        <button class="btn small" id="btnLang" title="Idioma">🌐</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container" role="main">
+    <section class="grid cols-12" style="margin-top:14px">
+      <section class="card" style="grid-column: span 7;">
+        <h2 data-i18n="new_entry">Nueva transacción</h2>
+        <p style="margin:6px 0 0;color:var(--muted)" data-i18n="new_entry_help">
+          Registra sueldos como Ingreso (persona). Registra compras como Gasto (categoría).
+        </p>
+        <hr class="sep" />
+
+        <div class="grid" style="grid-template-columns: repeat(2, 1fr); gap:12px">
+          <div>
+            <label for="txDate" data-i18n="date">Fecha</label>
+            <input id="txDate" type="date" />
+          </div>
+          <div>
+            <label for="txType" data-i18n="type">Tipo</label>
+            <select id="txType">
+              <option value="income" data-i18n="income">Ingreso</option>
+              <option value="expense" data-i18n="expense">Gasto</option>
+            </select>
+          </div>
+
+          <div id="wrapPerson">
+            <label for="txPerson" data-i18n="person">Persona</label>
+            <select id="txPerson"></select>
+            <div style="margin-top:8px">
+              <button class="btn small" id="btnAddPerson" type="button">👤 <span data-i18n="add_person">Agregar persona</span></button>
+            </div>
+          </div>
+
+          <div id="wrapCategory" style="display:none">
+            <label for="txCategory" data-i18n="category">Categoría</label>
+            <select id="txCategory"></select>
+            <div class="row" style="margin-top:8px">
+              <input id="newCat" placeholder="Ej: Farmacia / Colegio / Mascotas" />
+              <button class="btn small" id="btnAddCategory" type="button">➕ <span data-i18n="add_category">Agregar</span></button>
+            </div>
+          </div>
+
+          <div style="grid-column: span 2;">
+            <label for="txNote" data-i18n="note">Nota (opcional)</label>
+            <input id="txNote" placeholder="Ej: Líder, feria, cuota, tarjeta..." />
+          </div>
+
+          <div style="grid-column: span 2;">
+            <label for="txAmount" data-i18n="amount">Monto (CLP)</label>
+            <input id="txAmount" inputmode="numeric" placeholder="Ej: 250000" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:14px">
+          <button class="btn primary" id="btnSaveTx" type="button">✅ <span data-i18n="save">Guardar</span></button>
+          <button class="btn" id="btnReset" type="button">🧹 <span data-i18n="clear">Limpiar</span></button>
+        </div>
+
+        <hr class="sep" />
+        <div class="notice">
+          <strong data-i18n="pro_tip_title">Pro tip:</strong>
+          <span data-i18n="pro_tip_body">Para “cositas ñami”, úsalo como categoría fija y agrega detalles en la nota.</span>
+        </div>
+      </section>
+
+      <section class="card" style="grid-column: span 5;">
+        <h2 data-i18n="people_manage">Personas (sueldos)</h2>
+        <p style="margin:6px 0 0;color:var(--muted)" data-i18n="people_manage_help">
+          Aquí administras quién puede registrar sueldos como ingreso.
+        </p>
+        <hr class="sep" />
+        <div id="peopleList" class="list"></div>
+
+        <hr class="sep" />
+        <h2 data-i18n="categories_manage">Categorías</h2>
+        <p style="margin:6px 0 0;color:var(--muted)" data-i18n="categories_manage_help">
+          Supermercado / Deudas / Varias / Bencina / Ñami (y las que quieras agregar).
+        </p>
+        <hr class="sep" />
+        <div id="categoryList" class="list"></div>
+      </section>
+    </section>
+
+    <p class="footer">
+      <span data-i18n="footer_offline">Funciona offline.</span>
+      <span data-i18n="footer_export">Exporta CSV desde el dashboard si quieres respaldar.</span>
+    </p>
+  </main>
+
+  <dialog id="dlgPerson" style="border:none;border-radius:18px;max-width:520px;width:92%;padding:0;background:var(--card);color:var(--text);box-shadow:var(--shadow)">
+    <div style="padding:14px 14px 0">
+      <h2 style="margin:0" data-i18n="add_person">Agregar persona</h2>
+      <p style="margin:6px 0 0;color:var(--muted)" data-i18n="add_person_help">Ejemplo: Pancho, Belén, etc.</p>
+    </div>
+    <div style="padding:14px">
+      <label for="personName" data-i18n="name">Nombre</label>
+      <input id="personName" placeholder="Ej: Belén" />
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="btnPersonSave" type="button">✅ <span data-i18n="save">Guardar</span></button>
+        <button class="btn" id="btnPersonCancel" type="button">✖️ <span data-i18n="cancel">Cancelar</span></button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="assets/js/anime-lite.js"></script>
+  <script src="assets/js/micro.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script>window.Finanzas.initRegister();</script>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+  </script>
+</body>
+</html>
